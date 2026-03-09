@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>App Regioni</title>
+<style>
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    font-family: Arial, sans-serif;
+    background-color: #f4f9ff;
+    color: #333;
+    margin: 0;
+    padding: 0;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    text-transform: uppercase;
+  }
+  
+  /* STILI GENERALI E BOTTONE HOME */
+  .sezione-app {
+    display: none;
+    width: 100vw;
+    height: 100vh;
+    flex-direction: column;
+    position: relative;
+  }
+  .sezione-app.attiva {
+    display: flex;
+  }
+  .btn-home {
+    position: absolute;
+    top: 2vh;
+    left: 2vw;
+    font-size: 2.5vh;
+    padding: 1.5vh 2vw;
+    background-color: #cc0000;
+    color: white;
+    border: none;
+    border-radius: 1.5vh;
+    cursor: pointer;
+    font-weight: bold;
+    z-index: 1000;
+    box-shadow: 0 0.5vh 1vh rgba(0,0,0,0.2);
+    text-transform: uppercase;
+  }
+  
+  /* MENU PRINCIPALE */
+  #menu-principale {
+    align-items: center;
+    justify-content: center;
+    background-color: #e6f0ff;
+  }
+  .titolo-menu {
+    font-size: 8vh;
+    color: #004080;
+    margin-bottom: 8vh;
+    font-weight: bold;
+    text-align: center;
+  }
+  .contenitore-pulsanti-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 4vh;
+    width: 60vw;
+  }
+  .btn-menu {
+    font-size: 5vh;
+    padding: 4vh;
+    background-color: #004080;
+    color: white;
+    border: none;
+    border-radius: 3vh;
+    cursor: pointer;
+    font-weight: bold;
+    text-transform: uppercase;
+    box-shadow: 0 1vh 2vh rgba(0,0,0,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2vw;
+  }
+
+  /* --- STILI ATTIVITÀ 1: FLASHCARDS --- */
+  #app-flashcards { padding: 8vh 2vw 2vw 2vw; align-items: center; }
+  .flash-istruzioni { font-size: 3vh; color: #555; margin-bottom: 2vh; font-weight: bold; flex-shrink: 0;}
+  .flash-contenitore { display: none; width: 100%; max-width: 1400px; text-align: center; flex-direction: column; flex-grow: 1; }
+  .flash-contenitore.attiva { display: flex; }
+  .flash-titolo { font-size: 6vh; color: #004080; margin: 0 0 2vh 0; border-bottom: 0.5vh solid #004080; padding-bottom: 1vh; flex-shrink: 0; }
+  .flash-griglia { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 20px; flex-grow: 1; }
+  .flash-card { background-color: transparent; perspective: 1000px; cursor: pointer; border: none; padding: 0; width: 100%; height: 100%; }
+  .flash-inner { position: relative; width: 100%; height: 100%; text-align: center; transition: transform 0.6s; transform-style: preserve-3d; }
+  .flash-card.girata .flash-inner { transform: rotateY(180deg); }
+  .flash-front, .flash-back { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border: 0.5vh solid #004080; border-radius: 2vh; padding: 2vh; display: flex; flex-direction: column; justify-content: center; align-items: center; box-shadow: 0 1vh 2vh rgba(0,0,0,0.15); }
+  .flash-front { background-color: white; }
+  .flash-back { background-color: #e6f0ff; transform: rotateY(180deg); }
+  .flash-domanda { font-size: 3.5vh; font-weight: bold; color: #004080; display: flex; align-items: center; justify-content: center; gap: 1vw; }
+  .flash-risposta { font-size: 3.5vh; font-weight: bold; color: #cc0000; }
+  .flash-nav { margin-top: 2vh; display: flex; gap: 2vw; justify-content: center; width: 100%; flex-shrink: 0; }
+  .flash-btn { font-size: 3.5vh; padding: 1.5vh 3vw; background-color: #004080; color: white; border: none; border-radius: 2vh; cursor: pointer; font-weight: bold; text-transform: uppercase;}
+  .flash-btn:disabled { background-color: #999; cursor: not-allowed; }
+
+  /* --- STILI ATTIVITÀ 2: LETTURA GUIDATA (Da codice fornito) --- */
+  #app-lettura { flex-direction: column; background-color: #f4f9ff; }
+  #app-lettura #schermata-iniziale { position: absolute; top: 0; left: 0; width: 100vw; height: 100vh; background-color: #f4f9ff; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 100; }
+  #app-lettura .titolo-inizio { font-size: 6vh; color: #004080; margin-bottom: 5vh; font-weight: bold; text-align: center; padding: 0 2vw; }
+  #app-lettura .btn-azione { font-size: 4vh; padding: 2.5vh 5vw; background-color: #004080; color: white; border: none; border-radius: 2vh; cursor: pointer; font-weight: bold; text-transform: uppercase; box-shadow: 0 1vh 2vh rgba(0,0,0,0.2); }
+  #app-lettura .btn-azione:disabled { background-color: #999; cursor: not-allowed; box-shadow: none; }
+  #app-lettura #contenitore-principale { display: none; flex-direction: column; width: 100vw; height: 100vh; }
+  #app-lettura .area-contenuto { display: flex; width: 100%; height: 85vh; }
+  #app-lettura .slide-regione { display: none; width: 100%; height: 100%; flex-direction: row; }
+  #app-lettura .slide-regione.attiva { display: flex; }
+  #app-lettura .lato-sinistro { width: 40%; height: 100%; padding: 3vh 2vw; display: flex; flex-direction: column; justify-content: space-evenly; }
+  #app-lettura .lato-destro { width: 60%; height: 100%; padding: 3vh 3vw; display: flex; align-items: center; justify-content: center; }
+  #app-lettura h1 { font-size: 6vh; color: #004080; margin: 0; border-bottom: 0.5vh solid #ccc; padding-bottom: 1vh; text-align: center; }
+  #app-lettura .blocco-info { background-color: white; padding: 1.5vh 1.5vw; border-radius: 2vh; border-left: 1vw solid #004080; box-shadow: 0 1vh 2vh rgba(0,0,0,0.1); }
+  #app-lettura .domanda { font-size: 3.2vh; font-weight: bold; color: #004080; margin-bottom: 1vh; }
+  #app-lettura .risposta { font-size: 3.2vh; font-weight: bold; color: #cc0000; }
+  #app-lettura .immagine-regione { max-width: 100%; max-height: 100%; border-radius: 3vh; border: 0.5vh solid #004080; box-shadow: 0 1vh 2vh rgba(0,0,0,0.2); object-fit: contain; }
+  #app-lettura .barra-inferiore { height: 15vh; display: flex; align-items: center; justify-content: center; background-color: #e6f0ff; border-top: 0.5vh solid #ccc; }
+
+  /* --- STILI ATTIVITÀ 3: SOLO IMMAGINI --- */
+  #app-immagini { flex-direction: row; }
+  #app-immagini .slide-regione { display: none; width: 100vw; height: 100vh; flex-direction: row; }
+  #app-immagini .slide-regione.attiva { display: flex; }
+  #app-immagini .pannello-testo { width: 35%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4vw; background-color: #f4f9ff; border-right: 0.5vh solid #ccc; position: relative; }
+  #app-immagini .pannello-immagine { width: 65%; height: 100vh; display: flex; align-items: center; justify-content: center; background-color: #e6f0ff; }
+  #app-immagini h1 { font-size: 8vh; margin: 0 0 2vh 0; text-align: center; color: #004080; border: none; padding: 0;}
+  #app-immagini h2 { font-size: 5vh; color: #cc0000; margin: 0 0 10vh 0; text-align: center; }
+  #app-immagini .immagine-regione { width: 100%; height: 100%; object-fit: contain; padding: 2vh; border: none; box-shadow: none; border-radius: 0;}
+  #app-immagini .btn-azione { font-size: 4vh; padding: 3vh 4vw; background-color: #004080; color: white; border: none; border-radius: 2vh; cursor: pointer; font-weight: bold; text-transform: uppercase; box-shadow: 0 1vh 2vh rgba(0,0,0,0.2); margin-top: 5vh; }
+
+</style>
+</head>
+<body>
+
+  <div id="menu-principale" class="sezione-app attiva">
+    <div class="titolo-menu">SCEGLI L'ATTIVITÀ</div>
+    <div class="contenitore-pulsanti-menu">
+      <button class="btn-menu" onclick="apriSezione('app-flashcards')">🃏 FLASHCARDS</button>
+      <button class="btn-menu" onclick="preparaLettura()">🗣️ RIPASSO CON LETTURA</button>
+      <button class="btn-menu" onclick="apriSezione('app-immagini')">🖼️ SOLO IMMAGINE</button>
+    </div>
+  </div>
+
+
+  <div id="app-flashcards" class="sezione-app">
+    <button class="btn-home" onclick="tornaAllaHome()">TORNA ALLA HOME</button>
+    <div class="flash-istruzioni">TOCCA IL RIQUADRO PER GIRARE LA CARTA E LEGGERE LA RISPOSTA</div>
+
+    <div class="flash-contenitore attiva" id="flash-reg-0">
+      <h1 class="flash-titolo">PIEMONTE</h1>
+      <div class="flash-griglia">
+        <div class="flash-card" onclick="giraCarta(this)"><div class="flash-inner">
+          <div class="flash-front"><div class="flash-domanda"><span style="font-size:5vh;">🧭</span> DOVE SI TROVA?</div></div>
+          <div class="flash-back"><div class="flash-risposta">NORD-OVEST</div></div>
+        </div></div>
+        <div class="flash-card" onclick="giraCarta(this)"><div class="flash-inner">
+          <div class="flash-front"><div class="flash-domanda"><span style="font-size:5vh;">🐂</span> QUAL È IL CAPOLUOGO?</div></div>
+          <div class="flash-back"><div class="flash-risposta">TORINO</div></div>
+        </div></div>
+        <div class="flash-card" onclick="giraCarta(this)"><div class="flash-inner">
+          <div class="flash-front"><div class="flash-domanda"><span style="font-size:5vh;">⛰️</span> COM'È IL TERRITORIO?</div></div>
+          <div class="flash-back"><div class="flash-risposta">PER LO PIÙ MONTUOSO.<br>ALPI E APPENNINI.</div></div>
+        </div></div>
+        <div class="flash-card" onclick="giraCarta(this)"><div class="flash-inner">
+          <div class="flash-front"><div class="flash-domanda"><span style="font-size:5vh;">🍚</span> COSA PRODUCONO?</div></div>
+          <div class="flash-back"><div class="flash-risposta">IL RISO NELLE RISAIE.<br>IL GIANDUIOTTO.</div></div>
+        </div></div>
+      </div>
+    </div>
+
+    <div class="flash-contenitore" id="flash-reg-1">
+      <h1 class="flash-titolo">FRIULI-VENEZIA GIULIA</h1>
+      <div class="flash-griglia">
+        <div class="flash-card" onclick="giraCarta(this)"><div class="flash-inner">
+          <div class="flash-front"><div class="flash-domanda"><span style="font-size:5vh;">🌊</span> DOVE SI TROVA?</div></div>
+          <div class="flash-back"><div class="flash-risposta">NORD EST.<br>BAGNATO DAL MARE ADRIATICO.</div></div>
+        </div></div>
+        <div class="flash-card" onclick="giraCarta(this)"><div class="flash-inner">
+          <div class="flash-front"><div class="flash-domanda"><span style="font-size:5vh;">🚢</span> QUAL È IL CAPOLUOGO?</div></div>
+          <div class="flash-back"><div class="flash-risposta">TRIESTE.<br>HA UN GRANDE PORTO.</div></div>
+        </div></div>
+        <div class="flash-card" onclick="giraCarta(this)"><div class="flash-inner">
+          <div class="flash-front"><div class="flash-domanda"><span style="font-size:5vh;">🏰</span> COSA TROVIAMO?</div></div>
+          <div class="flash-back"><div class="flash-risposta">IL CASTELLO DI MIRAMARE.</div></div>
+        </div></div>
+        <div class="flash-card" onclick="giraCarta(this)"><div class="flash-inner">
+          <div class="flash-front"><div class="flash-domanda"><span style="font-size:5vh;">🍖</span> QUALI ALLEVAMENTI?</div></div>
+          <div class="flash-back"><div class="flash-risposta">BOVINI E SUINI.<br>PROSCIUTTO DI SAN DANIELE.</div></div>
+        </div></div>
+      </div>
+    </div>
+
+    <div class="flash-contenitore" id="flash-reg-2">
+      <h1 class="flash-titolo">TRENTINO ALTO ADIGE</h1>
+      <div class="flash-griglia">
+        <div class="flash-card" onclick="giraCarta(this)"><div class="flash-inner">
+          <div class="flash-front"><div class="flash-domanda"><span style="font-size:5vh;">⬆️</span> DOVE SI TROVA?</div></div>
+          <div class="flash-back"><div class="flash-risposta">A NORD / NEL NORD ITALIA.</div></div>
+        </div></div>
+        <div class="flash-card" onclick="giraCarta(this)"><div class="flash-inner">
+          <div class="flash-front"><div class="flash-domanda"><span style="font-size:5vh;">3️⃣0️⃣</span> QUAL È IL CAPOLUOGO?</div></div>
+          <div class="flash-back"><div class="flash-risposta">TRENTO.</div></div>
+        </div></div>
+        <div class="flash-card" onclick="giraCarta(this)"><div class="flash-inner">
+          <div class="flash-front"><div class="flash-domanda"><span style="font-size:5vh;">⛰️</span> COM'È IL TERRITORIO?</div></div>
+          <div class="flash-back"><div class="flash-risposta">TUTTO MONTUOSO.<br>LE MONTAGNE SONO LE DOLOMITI.</div></div>
+        </div></div>
+        <div class="flash-card" onclick="giraCarta(this)"><div class="flash-inner">
+          <div class="flash-front"><div class="flash-domanda"><span style="font-size:5vh;">🏞️</span> QUALE FIUME C'È?</div></div>
+          <div class="flash-back"><div class="flash-risposta">IL FIUME ADIGE.<br>VA DA NORD A SUD.</div></div>
+        </div></div>
+      </div>
+    </div>
+
+    <div class="flash-nav">
+      <button class="flash-btn" id="flash-btn-indietro" onclick="cambiaFlash(-1)" disabled>INDIETRO</button>
+      <button class="flash-btn" id="flash-btn-avanti" onclick="cambiaFlash(1)">AVANTI</button>
+    </div>
+  </div>
+
+
+  <div id="app-lettura" class="sezione-app">
+    
+    <div id="schermata-iniziale">
+      <button class="btn-home" onclick="tornaAllaHome()">TORNA ALLA HOME</button>
+      <div class="titolo-inizio">STUDIAMO LE REGIONI INSIEME</div>
+      <button class="btn-azione" onclick="avviaStudio()">INIZIA ▶️</button>
+    </div>
+
+    <div id="contenitore-principale">
+      <button class="btn-home" onclick="tornaAllaHome()">TORNA ALLA HOME</button>
+      <div class="area-contenuto">
+        
+        <div class="slide-regione attiva" id="let-slide-0">
+          <div class="lato-sinistro">
+            <h1>PIEMONTE</h1>
+            
+            <div class="blocco-info">
+              <div class="domanda">DOVE SI TROVA? 🧭</div>
+              <div class="risposta">NORD-OVEST ⬅️</div>
+            </div>
+
+            <div class="blocco-info">
+              <div class="domanda">QUAL È IL CAPOLUOGO? 🏙️</div>
+              <div class="risposta">TORINO 🐂</div>
+            </div>
+
+            <div class="blocco-info">
+              <div class="domanda">COM'È IL TERRITORIO? 🗺️</div>
+              <div class="risposta">PER LO PIÙ MONTUOSO 🏔️. TROVIAMO LE ALPI E GLI APPENNINI ⛰️.</div>
+            </div>
+
+            <div class="blocco-info">
+              <div class="domanda">COSA PRODUCONO? 🚜</div>
+              <div class="risposta">IL RISO 🍚. CI SONO TANTE RISAIE.<br>E IL GIANDUIOTTO 🍫, FATTO CON CACAO E NOCCIOLE 🌰.</div>
+            </div>
+          </div>
+          <div class="lato-destro">
+            <img src="PIEMONTE.png" alt="Piemonte" class="immagine-regione">
+          </div>
+        </div>
+
+        <div class="slide-regione" id="let-slide-1">
+          <div class="lato-sinistro">
+            <h1>FRIULI-VENEZIA GIULIA</h1>
+            
+            <div class="blocco-info">
+              <div class="domanda">DOVE SI TROVA? 🧭</div>
+              <div class="risposta">NORD EST ➡️. BAGNATO DAL MARE ADRIATICO 🌊.</div>
+            </div>
+
+            <div class="blocco-info">
+              <div class="domanda">QUAL È IL CAPOLUOGO? 🏙️</div>
+              <div class="risposta">TRIESTE 🌬️. HA UN GRANDE PORTO ⚓.</div>
+            </div>
+
+            <div class="blocco-info">
+              <div class="domanda">COSA TROVIAMO? 👀</div>
+              <div class="risposta">IL CASTELLO DI MIRAMARE 🏰.</div>
+            </div>
+
+            <div class="blocco-info">
+              <div class="domanda">QUALI ALLEVAMENTI CI SONO? 🐄</div>
+              <div class="risposta">BOVINI 🐂 E SUINI 🐖. PER FARE IL PROSCIUTTO DI SAN DANIELE 🍖.</div>
+            </div>
+          </div>
+          <div class="lato-destro">
+            <img src="FRIULI VENEZIA GIULIA.png" alt="Friuli Venezia Giulia" class="immagine-regione">
+          </div>
+        </div>
+
+        <div class="slide-regione" id="let-slide-2">
+          <div class="lato-sinistro">
+            <h1>TRENTINO ALTO ADIGE</h1>
+            
+            <div class="blocco-info">
+              <div class="domanda">DOVE SI TROVA? 🧭</div>
+              <div class="risposta">A NORD ⬆️, NEL NORD ITALIA 🇮🇹.</div>
+            </div>
+
+            <div class="blocco-info">
+              <div class="domanda">QUAL È IL CAPOLUOGO? 🏙️</div>
+              <div class="risposta">TRENTO 3️⃣0️⃣.</div>
+            </div>
+
+            <div class="blocco-info">
+              <div class="domanda">COM'È IL TERRITORIO? 🗺️</div>
+              <div class="risposta">TUTTO MONTUOSO 🏔️. LE MONTAGNE SI CHIAMANO DOLOMITI ⛰️.</div>
+            </div>
+
+            <div class="blocco-info">
+              <div class="domanda">QUALE FIUME C'È? 🏞️</div>
+              <div class="risposta">IL FIUME ADIGE 🌊. VA DA NORD A SUD ⬇️.</div>
+            </div>
+          </div>
+          <div class="lato-destro">
+            <img src="TRENTINO.png" alt="Trentino Alto Adige" class="immagine-regione">
+          </div>
+        </div>
+
+      </div>
+
+      <div class="barra-inferiore">
+        <button class="btn-azione" id="let-btn-avanti" onclick="prossimaSlideLet()">AVANTI ⏭️</button>
+      </div>
+    </div>
+  </div>
+
+
+  <div id="app-immagini" class="sezione-app">
+    <button class="btn-home" onclick="tornaAllaHome()">TORNA ALLA HOME</button>
+    
+    <div class="slide-regione attiva" id="imm-slide-0">
+      <div class="pannello-testo">
+        <h1>PIEMONTE</h1>
+        <h2>NORD - OVEST</h2>
+        <button class="btn-azione" onclick="prossimaImmagine()">AVANTI ⏭️</button>
+      </div>
+      <div class="pannello-immagine">
+        <img src="PIEMONTE.png" alt="Piemonte" class="immagine-regione">
+      </div>
+    </div>
+
+    <div class="slide-regione" id="imm-slide-1">
+      <div class="pannello-testo">
+        <h1>FRIULI-VENEZIA GIULIA</h1>
+        <h2>NORD - EST</h2>
+        <button class="btn-azione" onclick="prossimaImmagine()">AVANTI ⏭️</button>
+      </div>
+      <div class="pannello-immagine">
+        <img src="FRIULI VENEZIA GIULIA.png" alt="Friuli Venezia Giulia" class="immagine-regione">
+      </div>
+    </div>
+
+    <div class="slide-regione" id="imm-slide-2">
+      <div class="pannello-testo">
+        <h1>TRENTINO ALTO ADIGE</h1>
+        <h2>NORD</h2>
+        <button class="btn-azione" onclick="prossimaImmagine()">RICOMINCIA 🔄</button>
+      </div>
+      <div class="pannello-immagine">
+        <img src="TRENTINO.png" alt="Trentino Alto Adige" class="immagine-regione">
+      </div>
+    </div>
+  </div>
+
+
+  <script>
+    // GESTIONE NAVIGAZIONE GENERALE
+    function apriSezione(idSezione) {
+      document.querySelectorAll('.sezione-app').forEach(el => el.classList.remove('attiva'));
+      document.getElementById(idSezione).classList.add('attiva');
+    }
+
+    function tornaAllaHome() {
+      window.speechSynthesis.cancel();
+      // Resetta vista Lettura
+      document.getElementById('schermata-iniziale').style.display = 'flex';
+      document.getElementById('contenitore-principale').style.display = 'none';
+      letSlideAttuale = 0;
+      
+      apriSezione('menu-principale');
+    }
+
+    // --- GESTIONE FLASHCARDS ---
+    let indiceFlash = 0;
+    const totFlash = 3;
+    function giraCarta(card) {
+      card.classList.toggle('girata');
+    }
+    function cambiaFlash(dir) {
+      document.getElementById(`flash-reg-${indiceFlash}`).classList.remove('attiva');
+      const carte = document.querySelectorAll('.flash-card');
+      carte.forEach(c => c.classList.remove('girata'));
+      indiceFlash += dir;
+      document.getElementById(`flash-reg-${indiceFlash}`).classList.add('attiva');
+      document.getElementById('flash-btn-indietro').disabled = (indiceFlash === 0);
+      document.getElementById('flash-btn-avanti').disabled = (indiceFlash === totFlash - 1);
+    }
+
+    // --- GESTIONE SOLO IMMAGINI ---
+    let indiceImm = 0;
+    const totImm = 3;
+    function prossimaImmagine() {
+      document.getElementById(`imm-slide-${indiceImm}`).classList.remove('attiva');
+      indiceImm++;
+      if (indiceImm >= totImm) indiceImm = 0;
+      document.getElementById(`imm-slide-${indiceImm}`).classList.add('attiva');
+    }
+
+    // --- GESTIONE LETTURA GUIDATA (Codice incollato e adattato) ---
+    let letSlideAttuale = 0;
+    const letTotaleSlides = 3;
+    let letVoceItaliana = null;
+
+    const testiDaLeggere = [
+      "Piemonte. Dove si trova? Nord-Ovest. Qual è il capoluogo? Torino. Com'è il territorio? Per lo più montuoso. Troviamo le Alpi e gli Appennini. Cosa producono? Il riso. Ci sono tante risaie. E il gianduiotto, fatto con cacao e nocciole.",
+      "Friuli-Venezia Giulia. Dove si trova? Nord Est. Bagnato dal Mare Adriatico. Qual è il capoluogo? Trieste. Ha un grande porto. Cosa troviamo? Il Castello di Miramare. Quali allevamenti ci sono? Bovini e suini. Per fare il prosciutto di San Daniele.",
+      "Trentino Alto Adige. Dove si trova? A Nord, nel Nord Italia. Qual è il capoluogo? Trento. Com'è il territorio? Tutto montuoso. Le montagne si chiamano Dolomiti. Quale fiume c'è? Il fiume Adige. Va da nord a sud."
+    ];
+
+    function impostaVoce() {
+      const voci = window.speechSynthesis.getVoices();
+      letVoceItaliana = voci.find(voce => voce.lang.includes('it-IT') && (voce.name.includes('Elsa') || voce.name.includes('Google') || voce.name.includes('Alice'))) || voci.find(voce => voce.lang.includes('it-IT')) || voci[0];
+    }
+
+    if (speechSynthesis.onvoiceschanged !== undefined) {
+      speechSynthesis.onvoiceschanged = impostaVoce;
+    }
+
+    function leggiTesto(testo) {
+      window.speechSynthesis.cancel(); 
+      const sintesi = new SpeechSynthesisUtterance(testo);
+      if (letVoceItaliana) sintesi.voice = letVoceItaliana;
+      sintesi.rate = 0.85; 
+      window.speechSynthesis.speak(sintesi);
+    }
+
+    function preparaLettura() {
+      apriSezione('app-lettura');
+      document.getElementById('schermata-iniziale').style.display = 'flex';
+      document.getElementById('contenitore-principale').style.display = 'none';
+      letSlideAttuale = 0;
+      
+      // Resetta la visibilità della prima slide
+      for(let i = 0; i < letTotaleSlides; i++) {
+        document.getElementById(`let-slide-${i}`).classList.remove('attiva');
+      }
+      document.getElementById(`let-slide-0`).classList.add('attiva');
+      document.getElementById('let-btn-avanti').innerText = "AVANTI ⏭️";
+    }
+
+    function avviaStudio() {
+      document.getElementById('schermata-iniziale').style.display = 'none';
+      document.getElementById('contenitore-principale').style.display = 'flex';
+      impostaVoce();
+      leggiTesto(testiDaLeggere[letSlideAttuale]);
+    }
+
+    function prossimaSlideLet() {
+      document.getElementById(`let-slide-${letSlideAttuale}`).classList.remove('attiva');
+      
+      letSlideAttuale++;
+      
+      if (letSlideAttuale >= letTotaleSlides) {
+        letSlideAttuale = 0; 
+        document.getElementById('let-btn-avanti').innerText = "AVANTI ⏭️";
+      }
+      
+      document.getElementById(`let-slide-${letSlideAttuale}`).classList.add('attiva');
+      
+      if (letSlideAttuale === letTotaleSlides - 1) {
+        document.getElementById('let-btn-avanti').innerText = "RICOMINCIA 🔄";
+      } else {
+        document.getElementById('let-btn-avanti').innerText = "AVANTI ⏭️";
+      }
+
+      leggiTesto(testiDaLeggere[letSlideAttuale]);
+    }
+  </script>
+</body>
+</html>
